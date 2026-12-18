@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Data Fabric and Data Mesh Are Not a Choice. The Seam Between Them Is. | Naren Chakraview</title>
+  <meta name="description" content="The fabric carries the rules and keeps the evidence. Each domain writes its own rules, enforces them and owns its data. Here is where the line runs, and what the fabric must never become." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+
+    :root {
+      --bg-primary: #090d16;
+      --bg-secondary: #111827;
+      --bg-card: #161f33;
+      --bg-card-hover: #1e293b;
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent-blue: #38bdf8;
+      --accent-indigo: #6366f1;
+      --accent-emerald: #10b981;
+      --accent-amber: #f59e0b;
+      --border-subtle: rgba(148, 163, 184, 0.14);
+      --border-highlight: rgba(56, 189, 248, 0.45);
+      --max-w: 1180px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.7;
+    }
+
+    body {
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(99, 102, 241, 0.12), transparent 35%),
+        radial-gradient(circle at 85% 20%, rgba(56, 189, 248, 0.10), transparent 35%);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    code, pre, .mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .container {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 0 1.5rem;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(9, 13, 22, 0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 76px;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand-name {
+      font-size: 1.2rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      background: linear-gradient(90deg, #fff, var(--accent-blue));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand-sub {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 1.75rem;
+      font-size: 0.92rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .nav-links a:hover, .nav-links a.active {
+      color: var(--text-primary);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.65rem 1.25rem;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: all 0.2s ease;
+      cursor: pointer;
+      border: 1px solid transparent;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-blue), var(--accent-indigo));
+      color: #090d16;
+      font-weight: 700;
+      box-shadow: 0 4px 20px rgba(56, 189, 248, 0.25);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-primary);
+      border-color: var(--border-subtle);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.09);
+      border-color: var(--accent-blue);
+    }
+
+    footer {
+      margin-top: auto;
+      padding: 3rem 0;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    @media (max-width: 860px) {
+      .nav-links {
+        display: none;
+      }
+    }
+
+    .article-shell {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 3.5rem 1.5rem 5rem;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      color: var(--accent-blue);
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 2rem;
+    }
+
+    .back-link:hover {
+      text-decoration: underline;
+    }
+
+    .article-header {
+      border-bottom: 1px solid var(--border-subtle);
+      padding-bottom: 2rem;
+      margin-bottom: 2.5rem;
+    }
+
+    .article-header h1 {
+      font-size: clamp(2rem, 4vw, 2.85rem);
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: -0.025em;
+      margin-bottom: 1rem;
+      color: var(--text-primary);
+    }
+
+    .article-subtitle {
+      font-size: 1.2rem;
+      color: var(--text-secondary);
+      line-height: 1.55;
+      font-weight: 400;
+      margin-bottom: 1.25rem;
+    }
+
+    .article-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .article-content {
+      font-size: 1.08rem;
+      color: #e2e8f0;
+      line-height: 1.8;
+    }
+
+    .article-content h2 {
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin: 2.75rem 0 1rem;
+      letter-spacing: -0.015em;
+    }
+
+    .article-content h3 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin: 2rem 0 0.75rem;
+    }
+
+    .article-content p {
+      margin-bottom: 1.35rem;
+    }
+
+    .article-content ul, .article-content ol {
+      margin: 0 0 1.5rem 1.5rem;
+    }
+
+    .article-content li {
+      margin-bottom: 0.6rem;
+    }
+
+    .article-content strong {
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .article-content em {
+      color: var(--text-secondary);
+    }
+
+    .article-content a {
+      color: var(--accent-blue);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .article-content code {
+      background: rgba(56, 189, 248, 0.1);
+      color: var(--accent-blue);
+      padding: 0.15rem 0.4rem;
+      border-radius: 4px;
+      font-size: 0.9em;
+    }
+
+    .article-content pre {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 1.25rem;
+      overflow-x: auto;
+      margin: 1.75rem 0;
+    }
+
+    .article-content pre code {
+      background: transparent;
+      color: var(--text-primary);
+      padding: 0;
+      font-size: 0.88rem;
+    }
+
+    .article-content hr {
+      border: 0;
+      border-top: 1px solid var(--border-subtle);
+      margin: 2.5rem 0;
+    }
+
+    .mermaid-wrapper {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin: 2rem 0 0.75rem;
+      overflow-x: auto;
+      text-align: center;
+    }
+
+    .mermaid-wrapper pre.mermaid {
+      background: transparent;
+      border: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .article-content img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      margin: 1.5rem 0;
+    }
+
+    :root {
+      --bg-primary: #f8fafc;
+      --bg-secondary: #f1f5f9;
+      --bg-card: #ffffff;
+      --bg-card-hover: #f8fafc;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --accent-blue: #2563eb;
+      --border-subtle: #e2e8f0;
+      --border-highlight: rgba(37, 99, 235, 0.45);
+    }
+    html { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; }
+    body { background-image: none; }
+    header { background: rgba(255, 255, 255, 0.88); box-shadow: 0 1px 4px rgba(15, 23, 42, .05); }
+    .brand-name { background: none; -webkit-text-fill-color: var(--text-primary); color: var(--text-primary); }
+    .brand-name .dot { -webkit-text-fill-color: var(--accent-blue); color: var(--accent-blue); }
+    .nav-links a.active { color: var(--accent-blue); font-weight: 600; }
+    footer a { color: var(--accent-blue); }
+    .article-content { color: #1e293b; }
+    .article-content strong { color: #0f172a; }
+    .article-content code { background: rgba(37, 99, 235, 0.08); color: #1d4ed8; }
+    .eyebrow { background: rgba(37, 99, 235, 0.08); border-color: rgba(37, 99, 235, 0.25); }
+    .card-badge { background: rgba(5, 150, 105, 0.09); color: #047857; border-color: rgba(5, 150, 105, 0.3); }
+    .article-card { box-shadow: 0 1px 3px rgba(15, 23, 42, .06); }
+
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav-inner">
+      <a href="/" class="brand">
+        <span class="brand-name">naren<span class="dot">.</span>chakraview</span>
+        <span class="brand-sub">Software Engineer &middot; System Architect</span>
+      </a>
+      <nav class="nav-links">
+        <a href="/#skills">Expertise</a>
+        <a href="/#featured">Featured</a>
+        <a href="/#portfolio">Portfolio</a>
+        <a href="/articles/" class="active">Writing</a>
+        <a href="https://github.com/naren-chakraview" target="_blank" rel="noopener">GitHub &#8599;</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="article-shell">
+    <a href="/articles/" class="back-link mono">← All Articles</a>
+    <article>
+      <div class="article-header">
+        <h1>Data Fabric and Data Mesh Are Not a Choice. The Seam Between Them Is.</h1>
+        <p class="article-subtitle">The fabric carries the rules and keeps the evidence. Each domain writes its own rules, enforces them and owns its data. Here is where the line runs, and what the fabric must never become.</p>
+        <div class="article-meta mono">
+          <span>By Narendra Loganathan</span>
+          <span>&bull;</span>
+          <span>15 min read</span>
+          <span>&bull;</span>
+          <span>Updated 2026-12-17</span>
+        </div>
+      </div>
+      <div class="article-content">
+<p>A risk analyst&rsquo;s agent has a question that spans two domains: which high-risk customers have stale risk scores, and what do their accounts look like?</p>
+<p>There are two familiar ways to answer it. The agent can ask one platform that knows every dataset, definition and rule, which finds the data, checks the agent&rsquo;s permissions and replies. Or it can ask each domain that owns a piece of the answer, and let each domain decide for itself.</p>
+<p>For four articles I built the second. This one argues that the first was never wrong, only incomplete. The agent should ask a central fabric <em>where</em> to go, and ask each domain <em>whether</em> it may. My mesh needed a fabric all along. Building one taught me exactly where the line between them runs.</p>
+<h2>&ldquo;Mesh or fabric&rdquo; stopped being the question</h2>
+<p>The industry has settled the old argument. Alation&rsquo;s June 2026 guide calls data fabric and data mesh &ldquo;complementary (not competing)&rdquo; and says most enterprises now blend them. Atlan&rsquo;s comparison puts it more bluntly: most organizations in 2026 use both. Gartner says a data fabric &ldquo;converts passive into active metadata&rdquo;, and its November 2026 Magic Quadrant for metadata management describes metadata as &ldquo;the trusted context layer for AI agents&rdquo;. Microsoft has made Fabric IQ, the ontology inside its Fabric platform, available over MCP to agents from any vendor. (Microsoft Fabric is a product. In this article, &ldquo;data fabric&rdquo; means the architectural pattern.)</p>
+<p>So &ldquo;use both&rdquo; is the consensus. What the consensus does not say is which decisions belong where. The comparisons describe the fabric as the technical backbone and the mesh as the operating model, and Atlan summarizes governance as moving from shared responsibility in a mesh to &ldquo;automated central rules&rdquo; in a fabric. That is the step that goes wrong once agents arrive. If the fabric is the one place agents ask, and it also holds the rules and evaluates them, it has become three things my last three articles argued a mesh must not have: a central gate, a single trust root, and a single owner of meaning.</p>
+<h2>The case for one platform</h2>
+<p>The strongest version of the other side deserves a fair hearing. Databricks titles its comparison &ldquo;How the Lakehouse Resolves the Debate&rdquo;, and for many organizations that is simply true. If one team owns the data and one team answers for it, a single platform with one catalog, one semantic layer and one policy engine is simpler, cheaper and easier to secure. A mesh earns its cost only when ownership is plural: several domains, each accountable for its own data, its own meaning and its own rules.</p>
+<p>The platform&rsquo;s strengths are also real. Agents need one place to discover what exists. Shared meaning has to live somewhere. Active metadata, the platform noticing what changed and what is used, is genuinely useful. A mesh without those becomes what my <a href="https://medium.com/@narendra.loganathan/i-built-a-data-mesh-for-humans-then-i-put-an-agent-in-front-of-it-593198088dd5">first</a> and <a href="https://medium.com/@narendra.loganathan/data-products-need-meaning-not-just-schemas-b09d1601aa4d">second</a> articles found in my own repository: domains reinventing identifiers and definitions, each slightly differently.</p>
+<p>So the question is not mesh or fabric. It is which half of each decision is shared, and which half is owned.</p>
+<h2>The seam: control plane and data plane</h2>
+<p>Engineers already know a pattern for this. A service mesh like Istio is split into a control plane and a data plane. The control plane, istiod, turns high-level rules into proxy configuration and pushes it to the sidecars; it is also the certificate authority for mTLS. But the Envoy proxies are the only components that touch data-plane traffic. Nobody routes every request through the control plane.</p>
+<p>Apply that split to data, and the seam has a rule:</p>
+<p><strong>The fabric is the control plane. It holds what has to be shared to mean anything, distributes the rules and collects the evidence. The domains are the data plane. Each one authors its own rules, enforces every rule at its own boundary, and owns what it produces. The fabric can carry a domain&rsquo;s rules but cannot write them, and it can index the evidence but cannot forge it.</strong></p>
+<p>To place any capability on one side or the other, I ask three questions: who can change it, where is it enforced, and who could forge it. Applied to what the last four articles built, the answers fall out cleanly:</p>
+<table>
+<thead>
+<tr>
+<th>What</th>
+<th>Lives in</th>
+<th>Who can change it</th>
+<th>Enforced by</th>
+<th>Who could forge it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Shared core</strong>: ontology, shapes, identity</td>
+<td>the fabric&rsquo;s bundle, signed by the core stewards</td>
+<td>only the stewards&rsquo; key</td>
+<td>each domain&rsquo;s boundary, when it validates a write</td>
+<td>only the stewards&rsquo; key</td>
+</tr>
+<tr>
+<td><strong>Platform guardrails</strong></td>
+<td>the fabric&rsquo;s bundle, signed by the platform</td>
+<td>only the platform&rsquo;s key</td>
+<td>each domain&rsquo;s boundary</td>
+<td>only the platform&rsquo;s key</td>
+</tr>
+<tr>
+<td><strong>A domain&rsquo;s policy</strong>: agents, write tiers, classes</td>
+<td>the fabric&rsquo;s bundle, signed by the domain</td>
+<td>only that domain&rsquo;s key</td>
+<td>that domain&rsquo;s boundary</td>
+<td>only that domain&rsquo;s key</td>
+</tr>
+<tr>
+<td><strong>Catalog and routes</strong></td>
+<td>the fabric</td>
+<td>the fabric, from signed contracts</td>
+<td>nothing: it decides nothing</td>
+<td>a route that disagrees with a contract is refused</td>
+</tr>
+<tr>
+<td><strong>Data, grants, acceptance</strong></td>
+<td>each domain</td>
+<td>the owner, and the person for consent</td>
+<td>that domain&rsquo;s boundary</td>
+<td>nobody outside the domain</td>
+</tr>
+<tr>
+<td><strong>Lineage and audit</strong></td>
+<td>signed in each domain, indexed by the fabric</td>
+<td>only the producing domain</td>
+<td>readers verify; the fabric checks the chain</td>
+<td>only that domain&rsquo;s key</td>
+</tr>
+</tbody>
+</table>
+<p>Meaning and the guardrails from articles 2 and 3 are shared, so the fabric distributes them, under their owners&rsquo; signatures. Grants, masking, the SPARQL guard, delegation checks, write tiers and owner or subject acceptance are owned, so they stay at the boundary. Lineage and audit are the interesting case: they are produced and signed in the domain, and only indexed by the fabric.</p>
+<h2>Building the fabric</h2>
+<p>As with the last three articles, I fixed my repository first and kept the before beside the after. The old state is tagged <a href="https://github.com/naren-chakraview/chakraview-fintech-data-mesh/tree/fabric-before"><code>fabric-before</code></a>, and seven demos show both.</p>
+<p>Before the fix, two things in it contradicted my own argument. Every domain&rsquo;s data passed through one boundary process with one policy engine, so &ldquo;enforced at each product&rsquo;s boundary&rdquo; was true in the code and false in the deployment: physically, it was a central gate. And one signing key signed every accepted write for every domain, a single trust root for data.</p>
+<p>Now each of the five domains runs its own boundary with its own policy engine, its own workload identity and its own signing key, and a boundary refuses any product that is not its own.</p>
+<p>A new fabric service publishes a signed, versioned governance bundle: the guardrails, the shared core, identity parameters, public trust configuration, each domain&rsquo;s policy and the catalog. Each owner signs its own package (the platform its guardrails, the core&rsquo;s stewards the shared meaning, each domain its policy), and each boundary verifies every package against a public key the boundary pins itself, never one taken from the bundle. Every boundary pulls the bundle on an interval, refuses anything it cannot verify, and records which revision decided every request.</p>
+<p>The agent&rsquo;s two-domain question now runs like this:</p>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Where</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Discover risk scores</td>
+<td>fabric catalog</td>
+<td>route to Risk&rsquo;s boundary</td>
+</tr>
+<tr>
+<td>Discover account facts</td>
+<td>fabric catalog</td>
+<td>route to Accounts&rsquo; boundary</td>
+</tr>
+<tr>
+<td>Read risk scores</td>
+<td>Risk&rsquo;s boundary</td>
+<td>200</td>
+</tr>
+<tr>
+<td>Read account facts</td>
+<td>Accounts&rsquo; boundary</td>
+<td>403, policy denies this read</td>
+</tr>
+<tr>
+<td>Propose a review note</td>
+<td>Risk&rsquo;s boundary</td>
+<td>201, awaiting the owner</td>
+</tr>
+<tr>
+<td>Show the evidence</td>
+<td>fabric evidence index</td>
+<td>allow, deny, allow: three records across two domains</td>
+</tr>
+</tbody>
+</table>
+<p>The fabric told the agent where to go. Each domain decided for itself, and the Accounts domain said no. The fabric&rsquo;s evidence index then shows the whole chain for the analyst, without ever holding a row.</p>
+<h2>What the fabric must never be</h2>
+<p>The seam is easy to draw and easy to erode. Four properties keep it in place, and each one is a demo in the repository.</p>
+<p><strong>Not the gate.</strong> If the fabric goes down, every boundary keeps enforcing with the last bundle it verified. It never fails open, and it never starts without a verified bundle:</p>
+<table>
+<thead>
+<tr>
+<th>Fabric</th>
+<th>Allowed read</th>
+<th>Forbidden read</th>
+<th>Boundary</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Up</td>
+<td>200</td>
+<td>403</td>
+<td>enforcing its verified bundle</td>
+</tr>
+<tr>
+<td>Down</td>
+<td>200</td>
+<td>403</td>
+<td>pull unreachable, outage recorded</td>
+</tr>
+<tr>
+<td>Back</td>
+<td></td>
+<td></td>
+<td>the next pull succeeds, outage cleared</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Not the author of a domain&rsquo;s rules.</strong> The fabric can carry a domain&rsquo;s policy, but if it edits one, even after re-signing the whole bundle with its own key, the domain&rsquo;s signature no longer matches and the boundary refuses the bundle:</p>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The fabric edits Risk&rsquo;s <code>risk-scores.rego</code> and re-signs the whole bundle with its own key</td>
+<td>published</td>
+</tr>
+<tr>
+<td>Risk&rsquo;s boundary pulls and verifies</td>
+<td>refused: a file changed after the owner signed it</td>
+</tr>
+<tr>
+<td>What Risk&rsquo;s boundary enforces</td>
+<td>still revision 1, its last good revision</td>
+</tr>
+</tbody>
+</table>
+<p>There is a subtler attack: replaying one of the domain&rsquo;s <em>older</em> packages, genuinely signed, inside a newer bundle, to bring back a permission the domain has since revoked. Each package now carries a sequence number its owner raises with every change, and each boundary remembers the highest one it has accepted, so an older package is refused even inside a newer bundle. An older bundle, however validly signed, is refused the same way.</p>
+<p><strong>Not a trust root for data.</strong> The fabric holds no key that signs data. Each domain signs what it produces, and a signature names its domain: Risk&rsquo;s signature on an Accounts snapshot does not verify. Every boundary appends its audit records to its own hash-chained outbox, and the fabric&rsquo;s evidence log reports any record that was edited, removed or added after the fact.</p>
+<p><strong>Not the arbiter of access.</strong> The fabric&rsquo;s catalog may rank results by inferred metadata, such as tags, popularity and descriptions, but routes and access come only from fields the domains signed. Active metadata is welcome for discovery. It never decides who may read what.</p>
+<h2>The policy engine was reachable from the agent</h2>
+<p>The most useful finding came while I was reviewing the fabric work, and it was not in the fabric at all.</p>
+<p>Every domain&rsquo;s policy engine, an OPA server, listened on the shared internal network. OPA&rsquo;s own documentation is plain about the default: it does not perform authentication or authorization unless you turn them on. The agents sat on the same network. In a probe against the same OPA release, one unauthenticated request replaced an allow-nothing policy with an allow-everything one, and the next decision came back allowed. In the compose stack, an agent could have rewritten any domain&rsquo;s access policy with a single HTTP call, bypassing domain signatures, guardrails and the boundary&rsquo;s checks.</p>
+<p>Nor was it new. The single policy engine in the stack behind <a href="https://medium.com/@narendra.loganathan/agents-need-write-gates-not-just-read-grants-488f5680ca96">my last article</a> was just as reachable from the agent. Every unit test passed, because unit tests do not run container networks. The boundary logic that article describes was sound. The deployment around it had a door.</p>
+<p>The fix applied the seam to components. Each OPA now runs inside its own boundary&rsquo;s network namespace, listening only on loopback, with token authentication, so only its own boundary can load a policy or ask for a decision. It starts with no policy at all: the boundary loads the bytes it verified, reads them back, and refuses to serve data until they match. The agents moved to their own network, which reaches only the boundaries&rsquo; mTLS listeners and the stand-in identity provider, and CI now fails if any policy engine or storage is reachable from an agent&rsquo;s network. The lesson generalizes: <strong>anything that decides for a domain belongs inside that domain&rsquo;s boundary</strong>, including the policy engine.</p>
+<h2>The reference architecture</h2>
+<p>Put together, the pieces form one reference architecture.</p>
+<div class="mermaid-wrapper"><pre class="mermaid">flowchart TB
+    subgraph CP[&quot;Fabric: the control plane&quot;]
+        B[&quot;Governance bundle&lt;br/&gt;signed by the fabric&lt;br/&gt;guardrails, shared core, identity,&lt;br/&gt;trust config, catalog&quot;]
+        DP[&quot;Owner packages&lt;br/&gt;signed by the platform,&lt;br/&gt;the core stewards and each domain&quot;]
+        CAT[&quot;Catalog&lt;br/&gt;routes from signed contracts&lt;br/&gt;no rows&quot;]
+        EV[&quot;Evidence index&lt;br/&gt;hash-chained, verifies signatures&lt;br/&gt;holds no data key&quot;]
+    end
+    subgraph D1[&quot;Risk and Compliance domain&quot;]
+        R[&quot;Boundary&lt;br/&gt;own OPA on loopback,&lt;br/&gt;own key, own grants&quot;]
+        RD[(&quot;Data products&quot;)]
+    end
+    subgraph D2[&quot;Accounts domain&quot;]
+        A[&quot;Boundary&lt;br/&gt;own OPA on loopback,&lt;br/&gt;own key, own grants&quot;]
+        AD[(&quot;Data products&quot;)]
+    end
+    AG[&quot;Agent&lt;br/&gt;on its own network&quot;]
+    B -. &quot;pull, verify, keep last good&quot; .-&gt; R
+    B -. &quot;pull, verify, keep last good&quot; .-&gt; A
+    DP --&gt; B
+    AG -- &quot;where?&quot; --&gt; CAT
+    AG -- &quot;mTLS, delegated&quot; --&gt; R
+    AG -- &quot;mTLS, delegated&quot; --&gt; A
+    R --- RD
+    A --- AD
+    R -. &quot;outbox: signed evidence&quot; .-&gt; EV
+    A -. &quot;outbox: signed evidence&quot; .-&gt; EV</pre></div>
+<p><em>The fabric distributes what must be shared and indexes what happened. Each domain enforces every rule at its own boundary, signs what it produces and keeps its own policy engine out of reach. The agent asks the fabric where to go and each domain whether it may.</em></p>
+<div class="mermaid-wrapper"><pre class="mermaid">sequenceDiagram
+    participant AG as Agent (for the analyst)
+    participant F as Fabric catalog
+    participant R as Risk boundary
+    participant A as Accounts boundary
+    participant E as Fabric evidence
+    AG-&gt;&gt;F: which products answer this, and how do I ask?
+    F--&gt;&gt;AG: routes, grants needed, agents allowed, write tiers (from signed contracts)
+    AG-&gt;&gt;R: read risk scores (delegated, mTLS)
+    R--&gt;&gt;AG: 200, masked by Risk&#x27;s policy
+    AG-&gt;&gt;A: read account facts (delegated, mTLS)
+    A--&gt;&gt;AG: 403, denied by Accounts&#x27; policy
+    AG-&gt;&gt;R: propose a review note
+    R--&gt;&gt;AG: 201, awaiting the Risk owner
+    R--&gt;&gt;E: outbox records, hash-chained
+    A--&gt;&gt;E: outbox records, hash-chained
+    Note over E: the whole chain for the analyst,&lt;br/&gt;across domains, no rows</pre></div>
+<p><em>One cross-domain question. The fabric answers &ldquo;where&rdquo; from what the domains signed. Each domain answers &ldquo;whether&rdquo; on its own, and the evidence comes back to the fabric, which can show it but cannot change it.</em></p>
+<h2>What it costs</h2>
+<p>First, more moving parts. Five boundaries and five policy engines replace one, and each domain now holds a signing key and signs its policy when it changes. That is real operational work, and it is the price of ownership being more than a label.</p>
+<p>Propagation is not instant. Boundaries pull the bundle every 60 seconds by default, so a rule change reaches every domain within about a minute, and the fabric&rsquo;s drift report names any boundary that has fallen behind. Outages force a choice: by default a boundary keeps enforcing its last good bundle for as long as the fabric is down, so a rule revoked during the outage stays in force there until the fabric returns. A maximum-staleness setting makes reads fail closed instead, at the cost of availability. I left it off by default, and the documentation says why.</p>
+<p>And some limits remain, which the <a href="https://naren-chakraview.github.io/fintech-data-mesh/case-study/fintech-governance/fabric/">fabric page</a> lists in full. Grants still live in one database table shared by the boundaries. The hash chain detects an edited or deleted record, but not a boundary that never sends one. The fabric is a single instance, and the keys are development files rather than a key management service.</p>
+<p>When should you skip all this? When one team owns the data. Use the platform. But keep the last lesson even then: whatever decides access should sit where nothing it governs can reach it.</p>
+<h2>A mesh with a fabric in it</h2>
+<p>Each thread of this series turned out to have a shared half and an owned half. Meaning: the shared core is distributed by the fabric, and each domain mints its identifiers and validates what it writes. Trust: the guardrails are the platform&rsquo;s, the policy is the domain&rsquo;s, and both are enforced at the domain&rsquo;s boundary. Agents: the trust in delegation is shared, the capability is the domain&rsquo;s, and the decision about what an agent may write is made where the data lives.</p>
+<p>That is the architecture I would hand to a team building for agents: a fabric for the rules and the evidence, a mesh for the truth, and a seam they can test with three questions. Who can change it? Where is it enforced? Who could forge it?</p>
+<p>The coda that closes the series is about getting there without rebuilding everything at once. Before that, I would value pushback from teams running both. Where does your fabric end and your domains begin, and could your fabric change a domain&rsquo;s rules?</p>
+<h2>The series</h2>
+<p>Each article stands on its own, but they build in order, and each one is anchored in an architecture I have already published.</p>
+<ol>
+<li><strong><a href="https://medium.com/@narendra.loganathan/i-built-a-data-mesh-for-humans-then-i-put-an-agent-in-front-of-it-593198088dd5">Data mesh was built for human consumers. AI changed the consumer.</a></strong> Where an autonomous, machine-speed consumer breaks the mesh, and the three threads that follow from it.</li>
+<li><strong><a href="https://medium.com/@narendra.loganathan/data-products-need-meaning-not-just-schemas-b09d1601aa4d">Data products need meaning, not just schemas.</a></strong> Shared semantics across domains, the drift I found in my own mesh, and the contract that now catches it.</li>
+<li><strong><a href="https://medium.com/@narendra.loganathan/federated-governance-is-a-trust-problem-not-a-policy-document-e17d451fa345">Federated governance is a trust problem, not a policy document.</a></strong> Verified identity for people and workloads, one boundary per data product, grants instead of approvals, and lineage treated as attestation.</li>
+<li><strong><a href="https://medium.com/@narendra.loganathan/agents-need-write-gates-not-just-read-grants-488f5680ca96">Agents need write gates, not just read grants.</a></strong> Delegation proven at every hop, an agent&rsquo;s capability below its person&rsquo;s, and writes whose human gate follows who decided the data.</li>
+<li><strong>Data fabric and data mesh are not a choice.</strong> This article: the seam between a fabric and a mesh, the reference architecture, and what the fabric must never become.</li>
+<li><strong>Adopting it without boiling the ocean</strong> (coda). Where to start, what it costs, and what to skip, for teams that cannot rebuild their mesh at once.</li>
+</ol>
+<h2>References and further reading</h2>
+<p><strong>Data fabric and data mesh</strong></p>
+<ul>
+<li>Alation, <a href="https://www.alation.com/blog/data-mesh-vs-data-fabric/">Data fabric vs data mesh: differences and decision criteria for data and AI leaders</a>, June 2026.</li>
+<li>Atlan, <a href="https://atlan.com/data-mesh-vs-data-fabric/">Data mesh vs data fabric: how to choose in 2026</a>.</li>
+<li>Databricks, <a href="https://databricks.com/blog/data-mesh-vs-data-fabric">Data mesh vs data fabric: key differences and how the lakehouse resolves the debate</a>.</li>
+<li>Gartner, <a href="https://www.gartner.com/en/data-analytics/topics/data-fabric">Data fabric</a>, and <a href="https://www.gartner.com/en/documents/8665061">Magic Quadrant for Metadata Management Solutions</a>, November 2026.</li>
+<li>Microsoft, <a href="https://blog.fabric.microsoft.com/en-US/blog/from-data-platform-to-intelligence-platform-introducing-microsoft-fabric-iq/">Introducing Microsoft Fabric IQ</a>, and VentureBeat, <a href="https://venturebeat.com/data/enterprise-ai-agents-keep-operating-from-different-versions-of-reality">Enterprise AI agents keep operating from different versions of reality</a> (Fabric IQ over MCP).</li>
+</ul>
+<p><strong>Control planes and policy engines</strong></p>
+<ul>
+<li>Istio, <a href="https://istio.io/docs/ops/architecture/">Architecture</a>.</li>
+<li>Open Policy Agent, <a href="https://www.openpolicyagent.org/docs/security">Security</a>: authentication and authorization are off by default.</li>
+</ul>
+<p><strong>My reference architectures</strong></p>
+<ul>
+<li><a href="https://naren-chakraview.github.io/fintech-data-mesh/case-study/fintech-governance/fabric/">The fabric: one boundary per domain, a signed bundle, and evidence that cannot be forged</a>: every gap in this article, its fix, the demos and the known residuals.</li>
+<li><a href="https://github.com/naren-chakraview/chakraview-fintech-data-mesh/tree/fabric-before">The before state</a>, tagged <code>fabric-before</code>, and the <a href="https://github.com/naren-chakraview/chakraview-fintech-data-mesh">fixed repository</a>.</li>
+<li><a href="https://github.com/naren-chakraview/zero-trust-rs">zero-trust-rs</a>: the Rust gateway used as each boundary&rsquo;s and each agent&rsquo;s sidecar.</li>
+</ul>
+<hr />
+<p><em>I am a software engineer at heart. With 25 years building distributed systems, I treat every part of software development, whether microservices, data engineering, agentic workloads or security, with the intense rigor of a complete engineer. No layer is someone else’s problem, and no detail is beneath attention. I have published open reference architectures at <a href="https://naren-chakraview.github.io/">naren-chakraview.github.io</a>.</em></p>
+      </div>
+    </article>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p style="color: var(--text-primary); font-weight: 600; margin-bottom: 0.5rem;">naren<span style="color: var(--accent-blue);">.</span>chakraview</p>
+      <p>
+        <a href="/articles/">Writing</a> &bull;
+        <a href="/#portfolio">Portfolio</a> &bull;
+        <a href="https://medium.com/@narendra.loganathan" target="_blank" rel="noopener">Medium</a> &bull;
+        <a href="https://github.com/naren-chakraview" target="_blank" rel="noopener">GitHub</a>
+      </p>
+    </div>
+  </footer>
+
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: 'default',
+      securityLevel: 'loose',
+      fontFamily: 'Inter, sans-serif'
+    });
+  </script>
+</body>
+</html>
